@@ -330,6 +330,18 @@ function bp_docs_theme_compat_reset_post( $type ) {
 	 */
 	global $wp_query;
 	$wp_query->is_singular = true;
+
+	/*
+	 * The queried object is still the WP_Post_Type from the original archive
+	 * query. Now we must further replace the global $queried_object with
+	 * a dummy post that has the post_type 'page', so that conditional
+	 * functions like is_page() and is_singular() work as expected.
+	 */
+	$queried_object            = clone $wp_query->post;
+	$queried_object->post_type = 'page';
+
+	$wp_query->queried_object    = $queried_object;
+	$wp_query->queried_object_id = 0;
 }
 
 /**
