@@ -305,7 +305,7 @@ function bp_docs_user_can( $action = 'edit', $user_id = false, $doc_id = false )
 				break;
 
 			case 'creator' :
-				$user_can = $doc->post_author == $user_id;
+				$user_can = $user_id && (int) $doc->post_author === (int) $user_id;
 				break;
 			// Do nothing with other settings - they are passed through
 		}
