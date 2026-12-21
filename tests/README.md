@@ -24,5 +24,7 @@ at a database you care about.
 
 ## Releases
 
-Always build with `composer install --no-dev`. Dev dependencies include all of
-WordPress and BuddyPress.
+Pushing a tag builds the release zip and attaches it to a GitHub release. To
+build the same zip locally from the latest commit, run `bin/build-dist`. Never
+package the working directory by hand: its `vendor/` includes all of WordPress
+and BuddyPress.

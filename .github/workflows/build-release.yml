@@ -1,0 +1,100 @@
+name: Build WP-Ready Plugin Release
+
+# Builds the distributable zip with bin/build-dist and attaches it to a GitHub
+# release for the tag. Unzip it over svn trunk to release on wordpress.org.
+#
+# Tags containing alpha, beta or rc (e.g. 2.3.0-beta1), and test-* tags, are
+# published as pre-releases.
+#
+# Note: a tag-push workflow only runs if this file exists in the tagged commit,
+# so it must be present on the version branch that the tag is cut from.
+
+on:
+  push:
+    tags:
+      - '*'
+
+jobs:
+  build-release:
+    name: Build WP-Ready Plugin
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # Required to create releases and upload assets
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Determine version and release type
+        id: meta
+        run: |
+          TAG="${GITHUB_REF#refs/tags/}"
+          echo "version=$TAG" >> "$GITHUB_OUTPUT"
+
+          if [[ "$TAG" =~ (alpha|beta|rc|RC) || "$TAG" == test-* ]]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          # Changelog heading in readme.txt, e.g. 2.3.0 for tag 2.3.0-beta1.
+          BASE="${TAG#test-}"
+          BASE="${BASE%%-*}"
+          echo "changelog_version=$BASE" >> "$GITHUB_OUTPUT"
+
+          echo "Tag: $TAG, changelog version: $BASE"
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          coverage: none
+          tools: composer:v2
+
+      - name: Build distribution zip
+        id: build
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: bin/build-dist "$VERSION" dist
+
+      - name: Write release notes
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          CHANGELOG_VERSION: ${{ steps.meta.outputs.changelog_version }}
+          PRERELEASE: ${{ steps.meta.outputs.prerelease }}
+        run: |
+          # The readme.txt changelog section for this version, up to the next heading.
+          awk -v v="$CHANGELOG_VERSION" '
+            { sub(/\r$/, "") }
+            $0 == "= " v " =" { found = 1; next }
+            found && /^=/     { exit }
+            found             { print }
+          ' readme.txt | sed '/./,$!d' > changelog.md
+
+          {
+            if [ "$PRERELEASE" = "true" ]; then
+              echo "**Pre-release build for testing. Not for production sites.**"
+              echo
+            fi
+            echo "Upload \`buddypress-docs-$VERSION.zip\` via Plugins > Add New > Upload Plugin."
+            echo
+            if [ -s changelog.md ]; then
+              echo "## Changes in $CHANGELOG_VERSION"
+              echo
+              cat changelog.md
+            else
+              echo "_No readme.txt changelog entry found for $CHANGELOG_VERSION._"
+            fi
+          } > release-notes.md
+
+          cat release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.build.outputs.zip }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.meta.outputs.prerelease }}
+          draft: false

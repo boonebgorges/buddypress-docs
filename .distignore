@@ -1,13 +1,14 @@
 # Files and directories excluded from the wordpress.org release package.
-# Used by `wp dist-archive`. Patterns follow .gitignore syntax.
+# Used by bin/build-dist (rsync --exclude-from), so patterns follow rsync rules:
+# a leading slash anchors to the plugin root.
 #
-# Note: vendor/ is NOT excluded. loader.php requires vendor/autoload.php for
-# the BuddyPress 12 URL polyfills. Build it with `composer install --no-dev`
-# so dev dependencies (WPCS, all of WordPress and BuddyPress, etc.) are not shipped.
+# vendor/ and composer.json are deliberately NOT excluded. loader.php requires
+# vendor/autoload.php, and wordpress.org asks for composer.json alongside vendor/.
+# bin/build-dist installs vendor/ without dev dependencies.
 
 # Version control
 /.git
-/.gitignore
+.gitignore
 /.gitmodules
 /.distignore
 
@@ -25,9 +26,12 @@
 /phpcs.xml
 /phpcs.xml.dist
 
-# Composer (the runtime vendor/ directory ships)
-/composer.json
+# Composer
 /composer.lock
+
+# Release build
+/bin
+/dist
 
 # Node / Grunt / Sass build tooling
 /node_modules

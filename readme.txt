@@ -24,7 +24,7 @@ Features include:
 * Full access to revision history
 * Dashboard access and management of Docs for the site admin
 
-This plugin is in active development. For feature requests and bug reports, visit http://github.com/boonebgorges/buddypress-docs. If you have translated the plugin and would like to provide your translation for distribution with BuddyPress Docs, please contact the plugin author.
+This plugin is in active development. For feature requests and bug reports, visit https://github.com/boonebgorges/buddypress-docs. The full source code and build tools are available in the same repository. If you have translated the plugin and would like to provide your translation for distribution with BuddyPress Docs, please contact the plugin author.
 
 == Installation ==
 
