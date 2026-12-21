@@ -1340,3 +1340,25 @@ function bp_docs_slug_is_taken( $slug, $post_ID ) {
 
 	return (bool) $found;
 }
+
+/**
+ * Encodes square brackets so that a string can't be parsed as a shortcode.
+ *
+ * Docs templates are generally rendered inside of 'the_content', by way of
+ * BuddyPress's theme compatibility layer. WordPress then runs do_shortcode()
+ * on the entire output, including on the values of HTML attributes. Functions
+ * like esc_html() and esc_attr() do not touch square brackets, so any
+ * user-provided text, and especially text from the current request, must also
+ * go through this function.
+ *
+ * This is not a replacement for esc_html() or esc_attr(). Call it on the
+ * escaped string, just before output.
+ *
+ * @since 2.2.9
+ *
+ * @param string $text Text that has already been escaped for output.
+ * @return string
+ */
+function bp_docs_encode_shortcode_brackets( $text ) {
+	return str_replace( array( '[', ']' ), array( '&#91;', '&#93;' ), $text );
+}
