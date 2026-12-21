@@ -6,14 +6,14 @@
 class BP_Docs_Tests_Permissions extends BP_Docs_TestCase {
 	public $old_current_user;
 
-	public function setUp() {
+	public function set_up() {
 		$this->old_current_user = get_current_user_id();
-		parent::setUp();
+		parent::set_up();
 	}
 
-	public function tearDown() {
+	public function tear_down() {
 		$this->set_current_user( $this->old_current_user );
-		parent::tearDown();
+		parent::tear_down();
 	}
 
 	/**
@@ -103,6 +103,39 @@ class BP_Docs_Tests_Permissions extends BP_Docs_TestCase {
 
 		$this->set_current_user( $c );
 		$this->assertTrue( current_user_can( 'bp_docs_read', $d ) );
+	}
+
+	/**
+	 * Docs may have no author, eg when created programmatically. Logged-out
+	 * users, whose ID is also 0, should not be treated as the author.
+	 *
+	 * @group map_meta_cap
+	 * @group bp_docs_user_can
+	 * @dataProvider provide_caps_available_to_loggedout_users
+	 */
+	public function test_loggedout_user_is_not_creator_of_doc_with_no_author( $action ) {
+		$d = $this->factory->doc->create( array(
+			'post_author' => 0,
+		) );
+
+		$doc_settings            = bp_docs_get_doc_settings( $d );
+		$doc_settings[ $action ] = 'creator';
+		update_post_meta( $d, 'bp_docs_settings', $doc_settings );
+
+		$this->set_current_user( 0 );
+
+		$this->assertSame( 0, (int) get_post( $d )->post_author );
+		$this->assertFalse( bp_docs_user_can( $action, 0, $d ) );
+		$this->assertFalse( current_user_can( 'bp_docs_' . $action, $d ) );
+	}
+
+	public function provide_caps_available_to_loggedout_users() {
+		return array(
+			array( 'read' ),
+			array( 'view_history' ),
+			array( 'read_comments' ),
+			array( 'post_comments' ),
+		);
 	}
 
 	/**

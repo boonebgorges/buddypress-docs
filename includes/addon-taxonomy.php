@@ -500,13 +500,19 @@ function bp_docs_get_tag_link( $args = array() ) {
 	if ( $type != 'html' )
 		return apply_filters( 'bp_docs_get_tag_link_url', $url, $tag, $type );
 
-	$html = '<a href="' . esc_url( $url  ). '" title="' . esc_attr(
-		sprintf(
-			/* translators: %s: tag name */
-			__( 'Docs tagged %s', 'buddypress-docs' ),
-			$tag
-		)
-	) . '">' . esc_html( $tag ) . '</a>';
+	$title = sprintf(
+		/* translators: %s: tag name */
+		__( 'Docs tagged %s', 'buddypress-docs' ),
+		$tag
+	);
+
+	// $tag may come from the 'bpd_tag' URL param, so it must not be parsed as a shortcode.
+	$html = sprintf(
+		'<a href="%s" title="%s">%s</a>',
+		esc_url( $url ),
+		bp_docs_encode_shortcode_brackets( esc_attr( $title ) ),
+		bp_docs_encode_shortcode_brackets( esc_html( $tag ) )
+	);
 
 	return apply_filters( 'bp_docs_get_tag_link', $html, $url, $tag, $type );
 }

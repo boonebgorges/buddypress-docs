@@ -4,7 +4,7 @@ Donate link: http://teleogistic.net/donate
 Tags: buddypress, docs, wiki, documents, collaboration
 Requires at least: 5.4
 Tested up to: 7.1
-Stable tag: 2.2.8
+Stable tag: 2.2.9
 License: GPLv3
 
 Adds collaborative Docs to BuddyPress.
@@ -33,6 +33,13 @@ This plugin is in active development. For feature requests and bug reports, visi
 1. Sit back and watch the jack roll in.
 
 == Changelog ==
+
+= 2.2.9 =
+This is a security release. All users are strongly encouraged to update.
+
+* Security fix: Prevent shortcodes in search terms, tag filters, and other values taken from the URL from being executed when Docs pages are displayed. Reported by Kang MinSeok (AhnLab) via Patchstack.
+* Security fix: Prevent logged-out users from being treated as the author of Docs that have no author, which allowed them to bypass those Docs' access settings.
+* Improve theme compatibility on the Docs directory and Create screens, to fix infinite loops and PHP notices in certain themes, such as Astra.
 
 = 2.2.8 =
 This is a security release. All users are strongly encouraged to update.
@@ -634,6 +641,9 @@ Developer notes:
 * Initial public release
 
 == Upgrade Notice ==
+
+= 2.2.9 =
+Security release, fixing a shortcode execution issue and an access-control issue. All users should update immediately.
 
 = 2.2.8 =
 Security release, fixing several access-control and data-exposure issues. All users should update immediately.

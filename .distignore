@@ -3,7 +3,7 @@
 #
 # Note: vendor/ is NOT excluded. loader.php requires vendor/autoload.php for
 # the BuddyPress 12 URL polyfills. Build it with `composer install --no-dev`
-# so dev dependencies (WPCS, etc.) are not shipped.
+# so dev dependencies (WPCS, all of WordPress and BuddyPress, etc.) are not shipped.
 
 # Version control
 /.git
@@ -15,6 +15,9 @@
 /tests
 /phpunit.xml
 /phpunit.xml.dist
+/multisite.xml
+/multisite.xml.dist
+.phpunit.result.cache
 /.travis.yml
 /.github
 

@@ -470,7 +470,7 @@ function bp_docs_directory_filter_form_action() {
 function bp_docs_search_term_filter_text( $message, $filters ) {
 	if ( !empty( $filters['search_terms'] ) ) {
 		/* translators: %s: search term */
-		$message[] = sprintf( __( 'You are searching for docs containing the term <em>%s</em>', 'buddypress-docs' ), esc_html( $filters['search_terms'] ) );
+		$message[] = sprintf( __( 'You are searching for docs containing the term <em>%s</em>', 'buddypress-docs' ), bp_docs_encode_shortcode_brackets( esc_html( $filters['search_terms'] ) ) );
 	}
 
 	return $message;

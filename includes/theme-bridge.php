@@ -305,7 +305,7 @@ function bp_docs_theme_compat_reset_post( $type ) {
 		'post_content'   => '',
 		'post_type'      => bp_docs_get_post_type_name(),
 		'post_status'    => 'publish',
-		'is_archive'     => true,
+		'is_page'        => true,
 		'comment_status' => 'closed'
 	];
 
@@ -318,6 +318,30 @@ function bp_docs_theme_compat_reset_post( $type ) {
 	}
 
 	bp_theme_compat_reset_post( $post_args );
+
+	/*
+	 * bp_theme_compat_reset_post() sets is_page, but not is_singular, which
+	 * is what is_singular() checks. BP's own directories are real WP pages,
+	 * so is_singular is already true there. The Docs directory and create
+	 * screens begin life as a post type archive, so we must set it here.
+	 * Otherwise, themes like Astra render the singular page template with
+	 * archive-specific header logic that calls have_posts() from inside the
+	 * loop, which rewinds the loop and causes an infinite loop.
+	 */
+	global $wp_query;
+	$wp_query->is_singular = true;
+
+	/*
+	 * The queried object is still the WP_Post_Type from the original archive
+	 * query. Now we must further replace the global $queried_object with
+	 * a dummy post that has the post_type 'page', so that conditional
+	 * functions like is_page() and is_singular() work as expected.
+	 */
+	$queried_object            = clone $wp_query->post;
+	$queried_object->post_type = 'page';
+
+	$wp_query->queried_object    = $queried_object;
+	$wp_query->queried_object_id = 0;
 }
 
 /**

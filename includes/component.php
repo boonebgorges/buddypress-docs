@@ -1065,11 +1065,14 @@ class BP_Docs_Component extends BP_Component {
 		);
 		$form_action = preg_replace( '|page/[0-9]+/|', '', $form_action );
 
+		// Same as the_search_query(), but do_shortcode() also parses attributes, so brackets must be encoded.
+		$search_query = bp_docs_encode_shortcode_brackets( esc_attr( apply_filters( 'the_search_query', get_search_query( false ) ) ) );
+
 		?>
 		<div id="docs-filter-section-search" class="docs-filter-section<?php if ( $has_search ) : ?> docs-filter-section-open<?php endif ?>">
 			<form action="<?php echo esc_url( $form_action ); ?>" method="get">
 				<label for="docs-search" class="screen-reader-text"><?php esc_html_e( 'Search', 'buddypress-docs' ); ?></label>
-				<input id="docs-search" name="s" value="<?php the_search_query() ?>">
+				<input id="docs-search" name="s" value="<?php echo $search_query; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>">
 				<input name="search_submit" type="submit" value="<?php esc_attr_e( 'Search', 'buddypress-docs' ) ?>" />
 				<?php do_action( 'bp_docs_directory_filter_search_form' ) ?>
 			</form>

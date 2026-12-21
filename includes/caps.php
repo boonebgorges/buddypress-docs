@@ -91,8 +91,9 @@ function bp_docs_map_meta_caps( $caps, $cap, $user_id, $args ) {
 				return array( 'exist' );
 			}
 
-			// Anyone has caps for their own docs.
-			if ( (int) $user_id === (int) $doc->post_author ) {
+			// Logged-in users have caps for their own docs. Without the $user_id check,
+			// logged-out users would be treated as the author of Docs with no author.
+			if ( $user_id && (int) $user_id === (int) $doc->post_author ) {
 				return array( 'exist' );
 			}
 
@@ -130,7 +131,7 @@ function bp_docs_map_meta_caps( $caps, $cap, $user_id, $args ) {
 					break;
 
 				case 'creator' :
-					if ( (int) $user_id === (int) $doc->post_author ) {
+					if ( $user_id && (int) $user_id === (int) $doc->post_author ) {
 						$caps[] = 'exist';
 					} else {
 						$caps[] = 'do_not_allow';
