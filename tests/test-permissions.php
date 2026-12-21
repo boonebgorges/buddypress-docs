@@ -6,14 +6,14 @@
 class BP_Docs_Tests_Permissions extends BP_Docs_TestCase {
 	public $old_current_user;
 
-	public function setUp() {
+	public function set_up() {
 		$this->old_current_user = get_current_user_id();
-		parent::setUp();
+		parent::set_up();
 	}
 
-	public function tearDown() {
+	public function tear_down() {
 		$this->set_current_user( $this->old_current_user );
-		parent::tearDown();
+		parent::tear_down();
 	}
 
 	/**

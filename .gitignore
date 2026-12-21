@@ -1,7 +1,6 @@
 .DS_Store
 .DS_store
 *.sw*
-tests/wp-tests-config.php
 config.rb
 config.codekit
 .sass-cache
@@ -10,3 +9,7 @@ node_modules
 
 
 /vendor/
+
+/phpunit.xml
+/multisite.xml
+.phpunit.result.cache

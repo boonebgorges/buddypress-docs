@@ -13,8 +13,8 @@ class BP_Docs_Tests_Shortcode_Injection extends BP_Docs_TestCase {
 	protected $old_get;
 	protected $old_request;
 
-	public function setUp() {
-		parent::setUp();
+	public function set_up() {
+		parent::set_up();
 
 		$this->old_get     = $_GET;
 		$this->old_request = $_REQUEST;
@@ -23,14 +23,14 @@ class BP_Docs_Tests_Shortcode_Injection extends BP_Docs_TestCase {
 		add_shortcode( 'bp_docs_probe', array( $this, 'probe' ) );
 	}
 
-	public function tearDown() {
+	public function tear_down() {
 		remove_shortcode( 'bp_docs_probe' );
 		set_query_var( 's', '' );
 
 		$_GET     = $this->old_get;
 		$_REQUEST = $this->old_request;
 
-		parent::tearDown();
+		parent::tear_down();
 	}
 
 	public function probe() {

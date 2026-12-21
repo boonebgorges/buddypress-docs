@@ -2,8 +2,8 @@
 
 class BP_Docs_Tests extends BP_Docs_TestCase {
 
-	function setUp() {
-		parent::setUp();
+	function set_up() {
+		parent::set_up();
 	}
 
 	/**
@@ -46,8 +46,8 @@ class BP_Docs_Tests extends BP_Docs_TestCase {
 	}
 
 	public function test_bp_docs_is_existing_doc_true() {
-		// Travis is an idiot
-		return;
+		// WP's test case resets this before each test, and Doc links need pretty permalinks.
+		$this->set_permalink_structure( '/%postname%/' );
 
 		$doc_id = $this->factory->doc->create();
 		$this->go_to( bp_docs_get_doc_link( $doc_id ) );
@@ -146,6 +146,12 @@ class BP_Docs_Tests extends BP_Docs_TestCase {
 
 	function test_delete_group_association() {
 		$group = $this->factory->group->create();
+
+		// Only users who can remove Docs from the group may do this.
+		$group_admin = $this->factory->user->create();
+		$this->add_user_to_group( $group_admin, $group, array( 'is_admin' => 1 ) );
+		$this->set_current_user( $group_admin );
+
 		$doc_id = $this->factory->doc->create( array(
 			'group' => $group,
 		) );
@@ -166,6 +172,41 @@ class BP_Docs_Tests extends BP_Docs_TestCase {
 		$maybe_group_id = bp_docs_get_associated_group_id( $doc_id );
 
 		$this->assertFalse( (bool) $maybe_group_id );
+	}
+
+	/**
+	 * @dataProvider provide_users_who_cannot_remove_docs_from_group
+	 */
+	public function test_delete_group_association_should_fail_without_permission( $role ) {
+		$group  = $this->factory->group->create();
+		$doc_id = $this->factory->doc->create( array(
+			'group' => $group,
+		) );
+
+		$user = 'loggedout' === $role ? 0 : $this->factory->user->create();
+		if ( 'member' === $role ) {
+			$this->add_user_to_group( $user, $group );
+		}
+		$this->set_current_user( $user );
+
+		$query = new BP_Docs_Query;
+		$query->save( array(
+			'doc_id'   => $doc_id,
+			'title'    => 'Changed title',
+			'content'  => 'Changed content',
+			'group_id' => 0,
+		) );
+
+		$this->assertEquals( $group, bp_docs_get_associated_group_id( $doc_id ) );
+		$this->assertNotSame( 'Changed title', get_post( $doc_id )->post_title );
+	}
+
+	public function provide_users_who_cannot_remove_docs_from_group() {
+		return array(
+			'logged out'   => array( 'loggedout' ),
+			'non-member'   => array( 'nonmember' ),
+			'group member' => array( 'member' ),
+		);
 	}
 
 	/**

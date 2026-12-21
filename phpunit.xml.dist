@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<phpunit
+	bootstrap="tests/bootstrap.php"
+	backupGlobals="false"
+	colors="true"
+	cacheResult="false"
+	convertErrorsToExceptions="true"
+	convertNoticesToExceptions="true"
+	convertWarningsToExceptions="true"
+	>
+	<php>
+		<!-- Override these in an untracked copy of this file, or in your shell. -->
+		<env name="WP_TESTS_DB_NAME" value="wp_test" />
+		<env name="WP_TESTS_DB_USER" value="root" />
+		<env name="WP_TESTS_DB_PASSWORD" value="" />
+		<env name="WP_TESTS_DB_HOST" value="localhost" />
+	</php>
+	<testsuites>
+		<testsuite name="bp-docs">
+			<directory prefix="test-" suffix=".php">./tests/</directory>
+		</testsuite>
+	</testsuites>
+</phpunit>
