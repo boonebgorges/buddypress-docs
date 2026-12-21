@@ -3,7 +3,7 @@
 Plugin Name: BuddyPress Docs
 Plugin URI: http://github.com/boonebgorges/buddypress-docs
 Description: Adds collaborative Docs to BuddyPress
-Version: 2.2.8
+Version: 2.2.9
 Author: Boone B Gorges, David Cavins
 Author URI: http://boone.gorg.es
 Text Domain: buddypress-docs
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 It's on like Donkey Kong
 */
 
-define( 'BP_DOCS_VERSION', '2.2.8' );
+define( 'BP_DOCS_VERSION', '2.2.9' );
 
 require_once __DIR__ . '/vendor/autoload.php';
 
