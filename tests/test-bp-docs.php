@@ -1511,6 +1511,47 @@ class BP_Docs_Tests extends BP_Docs_TestCase {
 		$this->assertEqualSets( array( $d2, $d3 ), $found );
 	}
 
+	/**
+	 * @dataProvider data_attachment_search_terms
+	 */
+	public function test_search_should_not_match_attachment_directory( $search_term, $should_match ) {
+		$d = $this->factory->doc->create( array(
+			'post_title'   => 'Foo',
+			'post_content' => 'Foo',
+			'post_excerpt' => 'Foo',
+		) );
+
+		$a = $this->factory->post->create( array(
+			'post_type'   => 'attachment',
+			'post_status' => 'inherit',
+			'post_parent' => $d,
+		) );
+		add_post_meta( $a, '_wp_attached_file', 'bp-attachments/98765/quz.pdf' );
+
+		$q = new BP_Docs_Query( array(
+			'search_terms' => $search_term,
+		) );
+
+		remove_action( 'pre_get_posts', 'bp_docs_general_access_protection', 28 );
+		$wp_query = $q->get_wp_query();
+		add_action( 'pre_get_posts', 'bp_docs_general_access_protection', 28 );
+
+		$found = wp_list_pluck( $wp_query->posts, 'ID' );
+
+		$this->assertEqualSets( $should_match ? array( $d ) : array(), $found );
+	}
+
+	public function data_attachment_search_terms() {
+		return array(
+			'single letter in directory' => array( 'a', false ),
+			'part of directory'          => array( 'bp', false ),
+			'full directory'             => array( 'bp-attachments', false ),
+			'doc ID in directory'        => array( '98765', false ),
+			'part of filename'           => array( 'qu', true ),
+			'full filename'              => array( 'quz.pdf', true ),
+		);
+	}
+
 	/*
 	 * @group BP_Docs_Query
 	 */

@@ -34,6 +34,9 @@ This plugin is in active development. For feature requests and bug reports, visi
 
 == Changelog ==
 
+= 2.2.10 =
+* Fix bug that caused searches to match the directory path of attachments, rather than just their filenames.
+
 = 2.2.9 =
 This is a security release. All users are strongly encouraged to update.
 

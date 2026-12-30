@@ -747,7 +747,8 @@ class BP_Docs_Query {
 		if ( false === $cached ) {
 			$like = '%' . $wpdb->esc_like( $search_term ) . '%';
 
-			$doc_ids = $wpdb->get_col( $wpdb->prepare( "SELECT d.ID FROM {$wpdb->posts} d JOIN {$wpdb->posts} a ON ( d.ID = a.post_parent ) LEFT JOIN {$wpdb->postmeta} pm ON ( a.ID = pm.post_id AND pm.meta_key = '_wp_attached_file' ) WHERE d.post_type = %s AND a.post_type = 'attachment' AND pm.meta_value LIKE %s", bp_docs_get_post_type_name(), $like ) );
+			// The meta value is a path (bp-attachments/123/filename.ext). Match only against the filename.
+			$doc_ids = $wpdb->get_col( $wpdb->prepare( "SELECT d.ID FROM {$wpdb->posts} d JOIN {$wpdb->posts} a ON ( d.ID = a.post_parent ) LEFT JOIN {$wpdb->postmeta} pm ON ( a.ID = pm.post_id AND pm.meta_key = '_wp_attached_file' ) WHERE d.post_type = %s AND a.post_type = 'attachment' AND SUBSTRING_INDEX( pm.meta_value, '/', -1 ) LIKE %s", bp_docs_get_post_type_name(), $like ) );
 
 			wp_cache_set( $cache_key, $doc_ids, $cached );
 		} else {
