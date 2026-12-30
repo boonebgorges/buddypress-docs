@@ -41,6 +41,15 @@ class BP_Docs_Query {
 	public $previous_revision;
 
 	/**
+	 * IDs of Docs with attachments whose filenames match the current search terms.
+	 *
+	 * @since 2.2.10
+	 *
+	 * @var int[]
+	 */
+	protected $attachment_match_doc_ids = array();
+
+	/**
 	 * PHP 5 constructor
 	 *
 	 * @since 1.0-beta

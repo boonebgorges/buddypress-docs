@@ -37,6 +37,7 @@ This plugin is in active development. For feature requests and bug reports, visi
 = 2.2.10 =
 * Fix bug that caused searches to match the directory path of attachments, rather than just their filenames.
 * Fix caching of attachment search results.
+* Fix PHP 8.2+ deprecation notice when searching Docs.
 
 = 2.2.9 =
 This is a security release. All users are strongly encouraged to update.
