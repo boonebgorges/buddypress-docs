@@ -741,7 +741,7 @@ class BP_Docs_Query {
 	protected function search_docs_for_attachment_matches( $search_term ) {
 		global $wpdb;
 
-		$last_changed = wp_cache_get( 'last_changed', 'posts' );
+		$last_changed = wp_cache_get_last_changed( 'posts' );
 		$cache_key = md5( 'bp_docs_attachment_search_' . $search_term . $last_changed );
 		$cached = wp_cache_get( $cache_key, 'posts' );
 		if ( false === $cached ) {
@@ -750,7 +750,7 @@ class BP_Docs_Query {
 			// The meta value is a path (bp-attachments/123/filename.ext). Match only against the filename.
 			$doc_ids = $wpdb->get_col( $wpdb->prepare( "SELECT d.ID FROM {$wpdb->posts} d JOIN {$wpdb->posts} a ON ( d.ID = a.post_parent ) LEFT JOIN {$wpdb->postmeta} pm ON ( a.ID = pm.post_id AND pm.meta_key = '_wp_attached_file' ) WHERE d.post_type = %s AND a.post_type = 'attachment' AND SUBSTRING_INDEX( pm.meta_value, '/', -1 ) LIKE %s", bp_docs_get_post_type_name(), $like ) );
 
-			wp_cache_set( $cache_key, $doc_ids, $cached );
+			wp_cache_set( $cache_key, $doc_ids, 'posts' );
 		} else {
 			$doc_ids = $cached;
 		}

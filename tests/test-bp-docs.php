@@ -1541,6 +1541,29 @@ class BP_Docs_Tests extends BP_Docs_TestCase {
 		$this->assertEqualSets( $should_match ? array( $d ) : array(), $found );
 	}
 
+	public function test_attachment_search_should_be_cached() {
+		$query_count = 0;
+		$counter     = function ( $query ) use ( &$query_count ) {
+			if ( false !== strpos( $query, '_wp_attached_file' ) ) {
+				$query_count++;
+			}
+			return $query;
+		};
+
+		add_filter( 'query', $counter );
+
+		for ( $i = 0; $i < 2; $i++ ) {
+			$q = new BP_Docs_Query( array(
+				'search_terms' => 'quz.pdf',
+			) );
+			$q->get_wp_query();
+		}
+
+		remove_filter( 'query', $counter );
+
+		$this->assertSame( 1, $query_count );
+	}
+
 	public function data_attachment_search_terms() {
 		return array(
 			'single letter in directory' => array( 'a', false ),
