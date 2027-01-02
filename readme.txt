@@ -3,8 +3,8 @@ Contributors: boonebgorges, cuny-academic-commons, dcavins
 Donate link: http://teleogistic.net/donate
 Tags: buddypress, docs, wiki, documents, collaboration
 Requires at least: 5.4
-Tested up to: 7.1
-Stable tag: 2.2.10
+Tested up to: 7.2
+Stable tag: 2.2.11
 License: GPLv3
 
 Adds collaborative Docs to BuddyPress.
