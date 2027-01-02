@@ -151,4 +151,32 @@ class BP_Docs_Tests_Activity extends BP_Docs_TestCase {
 //		return $doc_id;
 		return $this->current_doc;
 	}
+
+	/**
+	 * @dataProvider data_querystring_search_terms
+	 */
+	public function test_activity_filter_querystring_should_preserve_encoding( $search_terms ) {
+		$qs = 'type=bp_doc_created&action=bp_doc_created&page=1&search_terms=' . rawurlencode( $search_terms );
+
+		$found = wp_parse_args( bp_docs_activity_filter_querystring( $qs, 'activity' ) );
+
+		$this->assertSame(
+			array(
+				'action'       => 'bp_doc_created',
+				'page'         => '1',
+				'search_terms' => $search_terms,
+			),
+			$found
+		);
+	}
+
+	public function data_querystring_search_terms() {
+		return array(
+			'injected argument'   => array( 'foo&show_hidden=1' ),
+			'injected date_query' => array( '&action=&date_query[before][relation]=OR (1=1)' ),
+			'ampersand'           => array( 'R&D' ),
+			'plus signs'          => array( 'C++' ),
+			'percent-encoding'    => array( '100%25' ),
+		);
+	}
 }

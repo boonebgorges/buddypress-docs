@@ -715,8 +715,9 @@ function bp_docs_activity_filter_querystring( $qs, $object ) {
 	// 'type' isn't used anywhere internally
 	unset( $r['type'] );
 
-	// return a querystring
-	return build_query( $r );
+	// wp_parse_args() decoded the values, so they must be re-encoded here.
+	// Don't use build_query(), which does not encode.
+	return http_build_query( $r, '', '&' );
 
 }
 add_filter( 'bp_ajax_querystring', 'bp_docs_activity_filter_querystring', 20, 2 );

@@ -34,6 +34,12 @@ This plugin is in active development. For feature requests and bug reports, visi
 
 == Changelog ==
 
+= 2.2.11 =
+This is a security release. All users are strongly encouraged to update.
+
+* Security fix: Prevent SQL injection via search terms when filtering the activity stream by Docs activity. Reported by Santh via Patchstack.
+* Fix bug that caused activity searches containing certain characters, such as `&` and `+`, to be misinterpreted when filtering by Docs activity.
+
 = 2.2.10 =
 * Fix bug that caused searches to match the directory path of attachments, rather than just their filenames.
 * Fix caching of attachment search results.
